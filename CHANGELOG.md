@@ -23,6 +23,10 @@ Alle nennenswerten Änderungen an diesem Projekt. Das Format folgt lose
 
 ### Geändert
 
+- TinySesam raised from 0.25.6 to 0.32.0 (`pyproject.toml`, `app/requirements.in`, `app/requirements.txt`); the Dependabot
+  hold on 0.31+ is lifted. No application code change was needed. **Existing installations:** 0.32.0 refuses a
+  database below schema 26 — start this app once with TinySesam 0.30.x first (it migrates), then update; see
+  TinySesam's `CHANGELOG.md`, "Upgrading from 0.30.x". API keys issued before are rejected after the update.
 - Dependency group bump (fastapi 0.163.2, TinySesam 0.25.6, authlib 1.9.9, further transitive updates); the TinySesam
   pin in `pyproject.toml` follows `app/requirements.in` (the hygiene test requires both to match).
 - Docs fast lane: a classifier job runs `scripts/_nur_text.sh`; on a text-only PR the image probe and the audit skip
