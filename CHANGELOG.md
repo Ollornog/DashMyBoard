@@ -8,6 +8,7 @@ Alle nennenswerten Änderungen an diesem Projekt. Das Format folgt lose
 
 ### Behoben
 
+- Comments, tests and notes no longer name private infrastructure (a host or a private tool); wording is neutral. No behaviour change.
 - CI: the `concurrency` group of `ci.yml` starts with `${{ github.workflow }}`. The nightly repeat run calls `ci.yml` and shares `github.ref` with the push run on `main`; with the bare `ci-<ref>` group it displaced that run.
 - `httpx` is declared (`app/requirements.in`, `pyproject.toml`): `main.py` imports it, until now it came only through
   `tinysesam[oidc]`. Kit 0.73.0 checks unused dependencies in `scripts/check.sh`; `authlib` and `joserfc` stay as
