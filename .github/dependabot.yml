@@ -51,9 +51,8 @@ updates:
       default-days: 3
     schedule:
       interval: monthly
-    # TinySesam hebt der uv-Eintrag darunter an (dort steht der Pin mit Prüfsumme). Zöge
-    # auch dieser Eintrag, gäbe es zwei PRs für einen Sprung, und jeder allein wäre rot.
-    # Die pyproject-Zeile wird im uv-PR von Hand nachgezogen — test_repo.py sagt es.
+    # The uv entry below raises TinySesam (the exact pin with hashes is in app/requirements.txt). If this entry did too,
+    # there would be two PRs for one jump. pyproject.toml carries only a floor (`>=`) and needs no change per bump.
     ignore:
       - dependency-name: tinysesam
     groups:

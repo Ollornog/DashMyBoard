@@ -19,9 +19,10 @@ dependencies = [
     "uvicorn>=0.32",
     "httptools>=0.9.0",
     "uvloop>=0.23.0; sys_platform != 'win32' and sys_platform != 'cygwin' and platform_python_implementation != 'PyPy'",
-    # Von PyPI, exakt gepinnt — dieselbe Version wie app/requirements.in, wo das Abbild
-    # sie mit Prüfsumme bezieht. Kein Git-Tag mehr: der ist umhängbar.
-    "tinysesam[oidc]==0.32.0",
+    # From PyPI, a floor only. The exact pin with hashes lives in app/requirements.txt (what the image installs).
+    # A second exact pin here made every TinySesam bump red (Dependabot lifts only requirements.in/.txt) and
+    # broke the uv resolver ("tinysesam[oidc]==old and tinysesam==new are unsatisfiable"). No Git tag: it can be moved.
+    "tinysesam[oidc]>=0.32.0",
     # main.py imports httpx itself (the link check); until now it came only through tinysesam[oidc].
     "httpx>=0.28.1",
     # Boden 1.9.1: authlib 1.8.x trägt bekannte Lücken; tinysesam verlangt nur >=1.6.12.
