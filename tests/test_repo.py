@@ -148,19 +148,24 @@ for name, text in (("app/Dockerfile", dockerfile), ("pyproject.toml", pyproject)
                    ("app/requirements.in", req_in), ("app/requirements.txt", req_txt)):
     r.check(f"{name} bezieht nichts per Git", "git+" not in text)
 
-SESAM = re.compile(r"^\s*\"?tinysesam\[([a-z,]+)\]==(\d+\.\d+\.\d+)\"?,?\s*$", re.M)
+# TinySesam: the exact pin (with hashes) lives ONLY in app/requirements.txt. pyproject.toml and app/requirements.in carry
+# a floor (`>=`). Two exact pins broke the Dependabot uv resolver ("tinysesam[oidc]==old and tinysesam==new are
+# unsatisfiable") and left every TinySesam bump red because Dependabot lifts only requirements.in/.txt (2026-11-20..12-04).
+SESAM = re.compile(r"^\s*\"?tinysesam\[([a-z,]+)\](>=|==)(\d+\.\d+\.\d+)\"?,?\s*$", re.M)
+def _ver(v):
+    return tuple(int(x) for x in v.split("."))
 im_projekt, in_eingabe = SESAM.findall(pyproject), SESAM.findall(req_in)
-r.check("pyproject pinnt TinySesam genau einmal exakt (==)", len(im_projekt) == 1, str(im_projekt))
-r.check("app/requirements.in pinnt TinySesam genau einmal exakt (==)", len(in_eingabe) == 1, str(in_eingabe))
-# Dependabot hebt die Version in app/requirements.in an, nicht in pyproject.toml (dort ist
-# tinysesam für den Bot ausgenommen) — wird das hier rot, gehört die pyproject-Zeile in
-# DENSELBEN PR.
-r.check("pyproject und app/requirements.in: gleiche Extras, gleiche Version",
-        im_projekt == in_eingabe, f"{im_projekt} ≠ {in_eingabe}")
-if in_eingabe:
-    r.check(f"app/requirements.txt ist auf TinySesam {in_eingabe[0][1]} aufgelöst",
-            re.search(rf"^tinysesam=={re.escape(in_eingabe[0][1])} ", req_txt, re.M) is not None,
-            "requirements.txt neu erzeugen — Befehl im Kopf der Datei")
+r.check("pyproject pins TinySesam exactly once, as a floor (>=), not exact", len(im_projekt) == 1 and im_projekt[0][1] == ">=",
+        str(im_projekt))
+r.check("app/requirements.in names TinySesam exactly once, as a floor (>=)",
+        len(in_eingabe) == 1 and in_eingabe[0][1] == ">=", str(in_eingabe))
+r.check("pyproject and app/requirements.in: same extras, pyproject floor not above the .in floor",
+        len(im_projekt) == 1 and len(in_eingabe) == 1 and im_projekt[0][0] == in_eingabe[0][0]
+        and _ver(im_projekt[0][2]) <= _ver(in_eingabe[0][2]), f"{im_projekt} vs {in_eingabe}")
+_aufgeloest = re.search(r"^tinysesam==(\d+\.\d+\.\d+) ", req_txt, re.M)
+r.check("app/requirements.txt resolves TinySesam at or above the floor of requirements.in",
+        bool(_aufgeloest and in_eingabe and _ver(_aufgeloest.group(1)) >= _ver(in_eingabe[0][2])),
+        "regenerate requirements.txt — command in its header")
 
 # Jede Paketzeile trägt mindestens eine Prüfsumme. pip verweigert eine gemischte Datei zwar
 # selbst — aber erst beim Abbild-Bau, und nur wenn der überhaupt läuft.

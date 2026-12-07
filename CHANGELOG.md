@@ -8,6 +8,7 @@ Alle nennenswerten Änderungen an diesem Projekt. Das Format folgt lose
 
 ### Behoben
 
+- Dependabot updates run without a human again. `tinysesam[oidc]` was pinned exactly (`==`) in `pyproject.toml` and `app/requirements.in`: the uv resolver then failed on every TinySesam release ("`tinysesam[oidc]==old` and `tinysesam==new` are unsatisfiable", "uv in /app" red 2026-11-20 to 12-04), and the bump PR was red because Dependabot lifts only `requirements.in`/`.txt`, not `pyproject.toml`. Both files now carry a floor (`>=`); the exact pin with hashes lives only in `app/requirements.txt`. `tests/test_repo.py` checks this (4 mutations red).
 - Comments, tests and notes no longer name private infrastructure (a host or a private tool); wording is neutral. No behaviour change.
 - CI: the `concurrency` group of `ci.yml` starts with `${{ github.workflow }}`. The nightly repeat run calls `ci.yml` and shares `github.ref` with the push run on `main`; with the bare `ci-<ref>` group it displaced that run.
 - `httpx` is declared (`app/requirements.in`, `pyproject.toml`): `main.py` imports it, until now it came only through
