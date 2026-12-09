@@ -195,9 +195,9 @@ cryptography==50.0.2 \
     #   authlib
     #   joserfc
     #   tinysesam
-fastapi==0.165.1 \
-    --hash=sha256:67064692e45839910709f7d39e1ebaafcc7af022e3b2e1d3a80eea6baceb3c8b \
-    --hash=sha256:d8c10e536963d61a40379cc9e7e3dc677b4be27061aa4c8b5332dea7ec30c4a8
+fastapi==0.165.2 \
+    --hash=sha256:152bb705f68001b485d84082cd542b33629515ec6c17038e4bc868581de8a8c1 \
+    --hash=sha256:ffafd88c235d7b710f37f4192ad1cb66ec893ca58dc4af7df7d40914ea703f16
     # via
     #   -r requirements.in
     #   tinysesam
@@ -677,9 +677,9 @@ starlette==1.10.0 \
     # via
     #   fastapi
     #   tinysesam
-tinysesam==0.36.0 \
-    --hash=sha256:e1b45995e07c4693044960620332064e290f653e65204529297ceebd58f141a5 \
-    --hash=sha256:fdd2c7af47bbc54dfed33a443c8072b6c33a2bb7c255aa6bfe091b79e171081e
+tinysesam==0.36.1 \
+    --hash=sha256:11b1d500f7ceeb4b09e2a2cbb821a8b7a7934f5daab14ed7ad1a22b26748d1bf \
+    --hash=sha256:39e1f579759a2ea47c9cf2b22a339a4bf1865dbcfaacf4e5d6044c7e1875a542
     # via -r requirements.in
 typing-extensions==4.16.0 \
     --hash=sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8 \
