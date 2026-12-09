@@ -12,6 +12,7 @@ Alle nennenswerten Änderungen an diesem Projekt. Das Format folgt lose
 
 ### Geändert
 
+- The Dependabot auto-merge and the nightly repeat run are thin callers of the reusable workflows in `Ollornog/repokit-workflows`, pinned to a commit SHA (kit 0.96.0). Dependabot raises that pin at once; the bump is merged by hand.
 - Contact address is now mail@ollornog.de.
 
 ### Behoben
