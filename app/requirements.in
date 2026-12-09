@@ -13,7 +13,7 @@ uvloop>=0.23.0; sys_platform != 'win32' and sys_platform != 'cygwin' and platfor
 # replaced, any deviation aborts the image build); here only a floor stands. An exact `==` here made the Dependabot uv
 # resolver fail on every TinySesam release ("tinysesam[oidc]==old and tinysesam==new are unsatisfiable", 2026-11-20
 # to 12-04). Dependabot raises this floor together with requirements.txt.
-tinysesam[oidc]>=0.32.0
+tinysesam[oidc]>=0.36.1
 # main.py imports httpx itself (the link check); until now it came only through tinysesam[oidc].
 httpx>=0.29.0
 # Boden 1.9.1: authlib 1.8.x trägt bekannte Lücken; tinysesam verlangt nur >=1.6.12.
