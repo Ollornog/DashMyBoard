@@ -6,10 +6,6 @@ Alle nennenswerten Änderungen an diesem Projekt. Das Format folgt lose
 
 ## [Unveröffentlicht]
 
-### Hinzugefügt — CODEOWNERS
-
-- `.github/CODEOWNERS` names the maintainer as owner of every path. Repository rulesets (no deletion or force-push of the default branch, tags cannot be moved or deleted) are settings, not files.
-
 ### Geändert
 
 - The Dependabot auto-merge and the nightly repeat run are thin callers of the reusable workflows in `Ollornog/repokit-workflows`, pinned to a commit SHA (kit 0.96.0). Dependabot raises that pin at once; the bump is merged by hand.
