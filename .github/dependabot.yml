@@ -10,6 +10,15 @@
 # Majors (PO 2026-10-11, .github/workflows/dependabot-auto-merge.yml aus der repokit-Vorlage).
 # Bis 2026-10-11 von Hand. Die Gruppen bleiben: weniger PRs, weniger Läufe.
 version: 2
+# PyPI declared as the ONE Python index: dependabot-core builds the hash-lookup index list from every job credential, the
+# always-present git_source credential becomes a blank URL, and hashin then fails with `unknown url type` on releases
+# that ship fewer files than the old one. Upstream: dependabot/dependabot-core#12260, fix PR #16945 (open). Once it is
+# released, this block and the `registries:` lines below go again.
+registries:
+  pypi:
+    type: python-index
+    url: https://pypi.org/simple
+    replaces-base: true
 updates:
   - package-ecosystem: github-actions
     directory: /
@@ -39,6 +48,7 @@ updates:
   # obwohl die Untergrenze verwundbar sein kann. Dagegen hilft nur ein Lauf gegen die
   # niedrigste auflösbare Version, nicht diese Datei.
   - package-ecosystem: pip
+    registries: [pypi]  # see `registries:` at the top
     directory: /
     # Nur pyproject.toml (2026-10-10). Ohne den Ausschluss las dieser Eintrag auch app/requirements.txt und hob dort
     # einzelne Zeilen — #81 und #85 verloren dabei tinysesam und uvicorn, test_repo.py wurde rot. Die Datei gehört dem
@@ -69,6 +79,7 @@ updates:
   # Kopf, hebt den Pin in der .in an und erzeugt die .txt mit denselben Optionen neu —
   # Prüfsummen eingeschlossen (dependabot-core: uv/lib/.../compile_file_updater.rb).
   - package-ecosystem: uv
+    registries: [pypi]  # see `registries:` at the top
     directory: /app
     # Also transitive packages (2026-11-14): without `allow`, Dependabot bumps only what requirements.in names.
     # opentelemetry-api (via fastapi) sat on 1.45.1 with CVE-2026-126360 for two weeks although 1.45.2 was out; the
@@ -111,6 +122,7 @@ updates:
   # Die gehashte Werkzeugliste des Schwachstellen-Tors (.github/workflows/audit.yml). Ohne den
   # Eintrag würde der Pin des Prüfwerkzeugs still veralten.
   - package-ecosystem: pip
+    registries: [pypi]  # see `registries:` at the top
     directory: /.github/audit
     cooldown:
       default-days: 3
