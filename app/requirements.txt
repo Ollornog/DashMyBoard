@@ -680,9 +680,9 @@ starlette==1.10.0 \
     # via
     #   fastapi
     #   tinysesam
-tinysesam==0.37.0 \
-    --hash=sha256:0bb5bd8fd9fcfb3798fc00b7f0e7d7d1f9a4230ceb968d57d16aeaabe7e1347a \
-    --hash=sha256:573b25c5cb512e58799a1012b19890c6c131a0f5f65455ed4b0ca7f7a5db8584
+tinysesam==0.38.0 \
+    --hash=sha256:03ee0796cc3de7092d7a4de2b927a92eccb69a92c6a8f93db031c48a65341187 \
+    --hash=sha256:a45b875224e6367f2e4beceae868798f194a922443b1407a61ec968c41be3c7b
     # via -r requirements.in
 typing-extensions==4.16.0 \
     --hash=sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8 \
