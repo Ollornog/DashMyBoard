@@ -8,6 +8,7 @@ Alle nennenswerten Änderungen an diesem Projekt. Das Format folgt lose
 
 ### Geändert
 
+- Dependabot: PyPI is now the only Python index of the `uv` entry in `/app` (`registries:` with `replaces-base: true`), the cause fix for the failing hash refresh (`unknown url type: '/pypi/<name>/json'`, blank index URL of the `git_source` credential; upstream dependabot-core#12260). Test in `tests/test_repo.py`. To be removed once the upstream fix is released.
 - The Dependabot auto-merge and the nightly repeat run are thin callers of the reusable workflows in `Ollornog/repokit-workflows`, pinned to a commit SHA (kit 0.96.0). Dependabot raises that pin at once; the bump is merged by hand.
 - Contact address is now mail@ollornog.de.
 

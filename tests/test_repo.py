@@ -85,7 +85,7 @@ r.check(f"keine private Infrastruktur ({len(POLICY['private_muster'])} Muster"
 # ---- Nur neutrale Beispieladressen
 # dl.google.com lädt Chrome für den Browser-Test — nur hier nötig, nicht in der Policy.
 adressen = hygiene.pruefe_adressen(str(ROOT), DATEIEN, POLICY,
-                                   zusaetzliche_hosts=[r"dl\.google\.com", r"(www\.)?flaticon\.com", r"img\.shields\.io"])
+                                   zusaetzliche_hosts=[r"dl\.google\.com", r"(www\.)?flaticon\.com", r"img\.shields\.io", r"pypi\.org"])
 r.check("nur neutrale Beispieladressen", not adressen, " | ".join(sorted(set(adressen))[:4]))
 
 # ---- ... und keine blanken Hostnamen OHNE Schema davor (Kit 0.14.0)
@@ -119,6 +119,17 @@ _docker = next((e for e in re.split(r"\n  - ", _dep)[1:]
 r.check("Dependabot: the `docker` entry (base image) runs daily",
         re.search(r"^\s*interval:\s*daily\b", _docker, re.M) is not None,
         "monthly keeps missing the cooldown window of re-pushed base tags")
+# The uv entry names PyPI as the only index (`replaces-base`): without it Dependabot's hash refresh gets a blank index URL
+# from its git_source credential and the run dies with `unknown url type` whenever a release ships fewer files
+# (dependabot-core#12260; ci-infra #389, paperlaiss #300). A hand bump only removes one trigger.
+_uv = next((e for e in re.split(r"\n  - ", _dep)[1:]
+            if re.match(r"package-ecosystem:\s*uv\s*$", e.splitlines()[0])), "")
+_reg = re.search(r"^registries:\n((?:[ ]{2,}.*\n)+)", _dep, re.M)
+r.check("Dependabot: the `uv` entry uses PyPI as its only index (trap: blank index URL in the hash lookup)",
+        _reg is not None and "replaces-base: true" in _reg.group(1) and "type: python-index" in _reg.group(1)
+        and re.search(r"^\s*registries:\s*\[pypi\]", _uv, re.M) is not None,
+        "registries: pypi (python-index, replaces-base: true) and `registries: [pypi]` in the uv entry are missing")
+
 # Docker files never under .github/: Dependabot may not open a PR there ("The request contains invalid or unauthorized
 # changes", dependency_file_not_supported — TinySesam .github/rehearsal 2026-11-12, another repo .github/grype
 # 2026-11-05). pip under .github/audit is not affected.
