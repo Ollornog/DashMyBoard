@@ -10,7 +10,18 @@
 # Majors (PO 2026-10-11, .github/workflows/dependabot-auto-merge.yml aus der repokit-Vorlage).
 # Bis 2026-10-11 von Hand. Die Gruppen bleiben: weniger PRs, weniger Läufe.
 version: 2
-# No `registries:` for pip: any configured registry switches on reject-external-code, and the pip file
+# PyPI declared as the ONE Python index for the `uv` entry (2026-12-13, todo @8cf6a7; same fix as ci-infra #389,
+# paperlaiss #300). Dependabot-core builds the index list of the hash lookup from EVERY job credential; the always-present
+# git_source credential becomes a blank URL and hashin fails with `unknown url type: '/pypi/<name>/json'` whenever a new
+# release ships FEWER files than the old one. With `replaces-base: true` the list holds only this URL. Only the uv entry
+# references it: the pip entries stay without (a registry on a pip entry switches on reject-external-code). Upstream:
+# dependabot/dependabot-core#12260, fix PR #16945 (open). Once it is released, this block and the `registries:` line go.
+registries:
+  pypi:
+    type: python-index
+    url: https://pypi.org/simple
+    replaces-base: true
+# No `registries:` for the pip entries: any configured registry switches on reject-external-code, and the pip file
 # parser of dependabot-core then aborts every job with `unexpected_external_code` (no update PRs at all).
 updates:
   - package-ecosystem: github-actions
@@ -72,6 +83,7 @@ updates:
   # Prüfsummen eingeschlossen (dependabot-core: uv/lib/.../compile_file_updater.rb).
   - package-ecosystem: uv
     directory: /app
+    registries: [pypi]
     # Also transitive packages (2026-11-14): without `allow`, Dependabot bumps only what requirements.in names.
     # opentelemetry-api (via fastapi) sat on 1.45.1 with CVE-2026-126360 for two weeks although 1.45.2 was out; the
     # only PR came as a security update through the pip ecosystem (GitHub maps requirements.txt to pip), and
