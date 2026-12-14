@@ -20,3 +20,8 @@ httpx>=0.29.0
 authlib>=1.9.11
 # Boden 1.7.6: joserfc 1.7.5 trägt CVE-2026-119284 (über tinysesam/authlib), audit rot seit 2026-11-04.
 joserfc>=1.8.0
+# The widget contract validates widget configs with Pydantic models (dmb_contract.py); see pyproject.toml.
+pydantic>=2.14.4
+# Markdown pages: renderer plus the container and attribute plugins (widget `markdown`).
+markdown-it-py>=4.3.0
+mdit-py-plugins>=0.7.0

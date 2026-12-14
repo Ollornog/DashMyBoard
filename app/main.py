@@ -9,8 +9,9 @@ Sektionen, Lesezeichen und Seiten mit "role" sehen nur Nutzer mit der passenden 
 (Volume), damit der Bearbeiten-Modus sie schreiben kann; beim ersten Start werden sie aus
 dem Image geseedet.
 
-Seiten legt der Administrator in der Oberfläche an (links.json). Eine neue *eingebaute*
-Ansicht braucht ein Template und einen Eintrag in BUILTIN_VIEWS.
+Seiten legt der Administrator in der Oberfläche an (links.json). What a page shows comes from a
+widget (dmb_contract.py, widgets/): a new built-in view is one module with `@widget(...)` and a
+template; only the widgets named in WIDGETS are loaded.
 
 Konfiguration ausschließlich über Umgebungsvariablen — siehe .env.example.
 """
@@ -30,10 +31,11 @@ from fastapi.responses import (HTMLResponse, JSONResponse, PlainTextResponse,
                                RedirectResponse, Response)
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from starlette.datastructures import MutableHeaders
 from tinysesam import TinySesam, TinySesamConfig
 
-from mockups import NEWS_ITEMS, STATUS_DATA
+import dmb_contract as contract
+from csp import CSPMiddleware
+from i18n import t
 
 HERE = Path(__file__).parent
 DATA_DIR = Path(os.environ.get("DATA_DIR", "/data"))
@@ -53,21 +55,30 @@ ADMIN_ROLE = os.environ.get("ADMIN_ROLE", "admin")
 DEFAULT_LOGO = "logo"
 
 # Seiten stehen in links.json und werden im Bearbeiten-Modus angelegt (kein Code nötig).
-# Drei Arten:
-#   links   — Container/Gruppen/Einträge (die klassische Startseite)
-#   frames  — die Lesezeichenleiste wird zur Reiterleiste, der Inhalt liegt in einem iframe
-#   builtin — von der Anwendung mitgebracht (news, status); nicht löschbar, kein Inhalts-CRUD
-#   folder  — keine Seite, sondern ein Auswahlmenü in der Navigation; enthält Seiten
-PAGE_TYPES = ("links", "frames", "builtin", "folder")
+# Page types:
+#   links    — containers/groups/entries (the classic start page)
+#   frames   — the bookmark bar becomes a tab bar, the content sits in an iframe
+#   markdown — a page written in markdown, with live widgets in :::widget{…} blocks
+#   builtin  — a widget shipped with the app as a whole page (view = news, status, …); not deletable
+#   folder   — no page but a menu in the navigation; holds pages
+# links, frames and markdown are page widgets: a type exists only while its widget is loaded.
+STRUCTURAL_TYPES = ("builtin", "folder")
 
-# Eingebaute Ansichten: view-Name → (Template, Kontext)
-BUILTIN_VIEWS = {
-    "news": ("news.html", lambda: {"items": NEWS_ITEMS}),
-    "status": ("status.html", lambda: dict(STATUS_DATA)),
-}
+# Which widgets this instance loads (dmb_contract.load). `links` is always on: the start page
+# is a link tree. A widget that is not named here brings no code into the process.
+ALL_WIDGETS = ("links", "frames", "markdown", "news", "status", "hardware")
+WIDGETS = ["links"] + [w.strip() for w in os.environ.get("WIDGETS", ",".join(ALL_WIDGETS)).split(",")
+                       if w.strip() and w.strip() != "links"]
+contract.load(WIDGETS)
+
+
+def page_types() -> tuple[str, ...]:
+    return tuple(w.type for w in contract.REGISTRY.values() if w.page) + STRUCTURAL_TYPES
+
 
 # Pfade, die schon der Anwendung gehören — als Seiten-Adresse verboten.
-RESERVED_SLUGS = {"api", "auth", "static", "icons", "bg", "healthz"}
+# `w` carries the widget fragments, `demo` the public look demo.
+RESERVED_SLUGS = {"api", "auth", "static", "icons", "bg", "healthz", "w", "demo"}
 SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{0,31}$")
 
 MAX_LINKS_BYTES = 256 * 1024
@@ -184,7 +195,7 @@ def seed_data() -> None:
                 cfg = data["pages"][slug] or {}
                 page = {"slug": slug, "title": titles.get(slug, slug.capitalize() or "Start")}
                 page["type"] = "links" if slug == "" else "builtin"
-                if slug in BUILTIN_VIEWS:
+                if slug in ("news", "status"):   # the two built-in views of that time
                     page["view"] = slug
                 if slug == "status":
                     page["role"] = ADMIN_ROLE
@@ -344,74 +355,8 @@ app.mount("/bg", StaticFiles(directory=BG_DIR), name="bg")
 templates = Jinja2Templates(directory=str(HERE / "templates"))
 
 
-# ---------------------------------------------------------------- Content-Security-Policy
-#
-# TinySesam setzt die CSP nur für seine eigenen Seiten unter /auth/*; die Seiten der App kamen
-# bis 0.5.4 ohne (DAST 2026-10-11, ZAP 10038). Hier bekommt jede HTML-Antwort, die noch keine
-# trägt, eine strikte Policy: Skripte und Stile nur vom eigenen Ursprung oder mit dem Nonce
-# der Antwort, kein `'unsafe-inline'` — deshalb steht in den Vorlagen kein `style=` mehr,
-# dynamische Werte setzt `static/vars.js` über das CSSOM (das prüft die CSP nicht).
-#
-# `frame-src` nennt genau die Ursprünge der Reiter, die der Nutzer auf DIESER Seite sieht
-# (`render_page` legt sie ab) — eine Liste aller Reiter verriete im Kopf auch die Adressen
-# rollenbeschränkter Seiten. `form-action` braucht neben `'self'` den Identitätsanbieter:
-# Chrome prüft die Direktive auch an der Weiterleitung nach dem Absenden, und „Abmelden“
-# leitet über TinySesam zum Abmelde-Endpunkt des Anbieters weiter.
-
-def _origin(url: str) -> str:
-    """'https://wiki.example.com/x?y' → 'https://wiki.example.com' (leer, wenn es keiner ist)."""
-    m = re.match(r"^(https?)://([A-Za-z0-9.-]+(?::[0-9]{1,5})?)(?:[/?#]|$)", url or "")
-    return f"{m.group(1).lower()}://{m.group(2).lower()}" if m else ""
-
-
-def frame_origins(bookmarks: list[dict]) -> list[str]:
-    """Die Ursprünge aller Reiter (auch in Ordnern), sortiert und ohne Doppelte."""
-    out: set[str] = set()
-    for bm in bookmarks:
-        if bm.get("children"):
-            out.update(frame_origins(bm["children"]))
-        elif _origin(bm.get("url") or ""):
-            out.add(_origin(bm["url"]))
-    return sorted(out)
-
-
-def app_csp(nonce: str, frames: list[str]) -> str:
-    rahmen = " ".join(frames) if frames else "'none'"
-    formulare = " ".join(["'self'"] + ([_origin(OIDC_ISSUER)] if _origin(OIDC_ISSUER) else []))
-    return ("default-src 'self'; "
-            f"script-src 'self' 'nonce-{nonce}'; style-src 'self' 'nonce-{nonce}'; "
-            "img-src 'self' data:; connect-src 'self'; "
-            f"frame-src {rahmen}; form-action {formulare}; "
-            "base-uri 'none'; frame-ancestors 'self'; object-src 'none'")
-
-
-class CSPMiddleware:
-    """Ein Nonce je Anfrage (`request.state.csp_nonce`, die Vorlagen setzen ihn in jedes
-    `<script>`/`<style>`) und die CSP auf jeder HTML-Antwort ohne eigene. Reines ASGI statt
-    `BaseHTTPMiddleware`, damit Datei- und Streaming-Antworten unberührt durchlaufen."""
-
-    def __init__(self, app) -> None:
-        self.app = app
-
-    async def __call__(self, scope, receive, send):
-        if scope["type"] != "http":
-            return await self.app(scope, receive, send)
-        state = scope.setdefault("state", {})
-        state["csp_nonce"] = secrets.token_urlsafe(16)
-
-        async def senden(msg):
-            if msg["type"] == "http.response.start":
-                h = MutableHeaders(scope=msg)
-                if (h.get("content-type", "").startswith("text/html")
-                        and "content-security-policy" not in h):
-                    h["Content-Security-Policy"] = app_csp(state["csp_nonce"],
-                                                           state.get("csp_frames") or [])
-            await send(msg)
-
-        await self.app(scope, receive, senden)
-
-
-app.add_middleware(CSPMiddleware)
+# Content-Security-Policy of the own pages: see csp.py.
+app.add_middleware(CSPMiddleware, issuer=OIDC_ISSUER)
 
 
 # ---------------------------------------------------------------- Daten
@@ -501,6 +446,7 @@ def icon_variants(name: str | None) -> dict | None:
 
 
 templates.env.globals["icon_variants"] = icon_variants
+templates.env.globals["t"] = t
 
 
 def pages_of(data: dict) -> list[dict]:
@@ -636,6 +582,7 @@ def shell(request: Request, user: dict, page: dict, data: dict) -> dict:
         "flat_pages": flat_pages(data, user),
         "active": page["slug"],
         "page_type": page.get("type", "links"),
+        "page_types": [k for k in page_types() if k != "builtin"],
         "bookmarks": bookmarks,
         # Bei Reiter-Seiten öffnen die Lesezeichen den Inhalt im Rahmen; "start" sagt,
         # welcher Reiter beim Aufruf schon geladen ist.
@@ -801,16 +748,17 @@ def validate_links(data) -> dict:
         raise HTTPException(400, "Es muss mindestens eine Seite geben")
 
     seen: set[str] = set()
+    widget_ids: set[tuple[str, str]] = set()
 
     def check_page(page, in_folder=False):
         if not isinstance(page, dict):
             raise HTTPException(400, "Seite muss ein Objekt sein")
-        texts(page, "slug", "title", "role", "view", "start")
+        texts(page, "slug", "title", "role", "view", "start", "markdown")
         if not page.get("title"):
             raise HTTPException(400, "Seite braucht einen Titel")
 
         kind = page.get("type", "links")
-        if kind not in PAGE_TYPES:
+        if kind not in page_types():
             raise HTTPException(400, f"Unbekannte Seitenart '{kind}'")
 
         # Ein Ordner ist keine Seite: kein Slug, kein Inhalt, keine Ordner in Ordnern.
@@ -820,7 +768,8 @@ def validate_links(data) -> dict:
             kinder = page.get("children")
             if not isinstance(kinder, list):
                 raise HTTPException(400, "Ordnerinhalt muss eine Liste sein")
-            for feld in ("slug", "sections", "bookmarks", "backgrounds", "theme", "view", "start"):
+            for feld in ("slug", "sections", "bookmarks", "backgrounds", "theme", "view", "start",
+                         "markdown", "config"):
                 page.pop(feld, None)
             for kind_page in kinder:
                 check_page(kind_page, in_folder=True)
@@ -846,14 +795,27 @@ def validate_links(data) -> dict:
                 raise HTTPException(400, f"Die Seiten-Adresse '{slug}' gibt es doppelt")
             seen.add(slug)
 
-        if kind == "builtin":
-            if page.get("view") not in BUILTIN_VIEWS:
-                raise HTTPException(400, "Eingebaute Seite braucht eine bekannte Ansicht")
-            page.pop("sections", None)
-        elif kind == "frames":
+        # Each kind keeps only its own content; what belongs to another kind is dropped.
+        if kind != "links":
             page.pop("sections", None)
         else:
             check_sections(page.get("sections") or [])
+        if kind != "markdown":
+            page.pop("markdown", None)
+        if kind != "builtin":
+            page.pop("config", None)
+
+        # The widgets of the page pass the contract now, not when someone opens it. One type and
+        # id is one address (/w/{type}/{id}), so it may exist only once in the whole file.
+        try:
+            instances = contract.page_instances(page)
+        except contract.WidgetError as exc:
+            raise HTTPException(400, str(exc)) from None
+        for inst in instances:
+            key = (inst.widget.type, inst.id)
+            if key in widget_ids:
+                raise HTTPException(400, f"widget '{inst.widget.type}/{inst.id}' exists twice — ids must be unique")
+            widget_ids.add(key)
 
         check_bookmarks(page.get("bookmarks") or [])
         for name in page.get("backgrounds") or []:
@@ -893,30 +855,61 @@ def healthz() -> str:
     return "ok"
 
 
-def render_page(request: Request, user: dict, page: dict, data: dict):
-    """Eine Seite ausliefern — welche Vorlage, entscheidet ihre Art."""
-    admin = is_admin(user)
+def widget_context(request: Request, user: dict, page: dict, data: dict) -> contract.Context:
+    # has_role late-bound: the browser test swaps main.has_role for its fake sign-in.
+    return contract.Context(request=request, user=user, admin=is_admin(user), page=page, data=data,
+                            has_role=lambda u, role: has_role(u, role))
+
+
+async def render_page(request: Request, user: dict, page: dict, data: dict):
+    """Deliver a page. Its kind names the widget that fills it: a page widget (links, frames,
+    markdown) renders the whole page, a built-in page wraps one embeddable widget."""
     ctx = shell(request, user, page, data)
     kind = page.get("type", "links")
+    try:
+        if kind == "builtin":
+            inst = contract.page_instances(page)[0]
+            template = "widget_page.html"
+            ctx["widget_template"] = inst.widget.template
+        else:
+            w = contract.get(kind)
+            if w is None or not w.page:
+                raise contract.WidgetError(f"page type '{kind}' is not enabled")
+            inst = contract.instance(kind, "page", page)   # a page widget's config is the page
+            template = w.template
+    except contract.WidgetError:
+        # Switched off or broken by hand: the page is not there, as for a missing role.
+        raise HTTPException(404, "Diese Seite gibt es nicht") from None
 
-    if kind == "builtin":
-        template, context = BUILTIN_VIEWS[page["view"]]
-        ctx.update(context())
-    elif kind == "frames":
-        template = "frames.html"
-        request.state.csp_frames = frame_origins(ctx["bookmarks"])
-    else:
-        template = "home.html"
-        # Admins sehen alles — so entsprechen die Render-Indizes denen in links.json,
-        # auf die der Bearbeiten-Modus seine Änderungen abbildet.
-        sections = page.get("sections") or []
-        ctx["sections"] = sections if admin else visible(sections, user)
-
+    values = await contract.fetch(inst, widget_context(request, user, page, data))
+    frames = values.pop("csp_frames", None)
+    if frames is not None:
+        request.state.csp_frames = frames
+    ctx.update(values)
+    ctx["page_title"] = page.get("title") or ""
     return with_csrf(request, template, ctx)
 
 
+def find_widget(data: dict, user: dict, wtype: str, wid: str) -> tuple[contract.Instance | None, dict | None]:
+    """The widget `wtype/wid` on a page this user may open — else (None, None). A page without
+    an address cannot be opened, so its widgets cannot be fetched either."""
+    if contract.embeddable(wtype) is None:
+        return None, None
+    for page in walk_pages(pages_of(data)):
+        if page.get("slug") is None or (page.get("role") and not has_role(user, page["role"])):
+            continue
+        try:
+            found = contract.page_instances(page)
+        except contract.WidgetError:
+            continue
+        for inst in found:
+            if inst.widget.type == wtype and inst.id == wid:
+                return inst, page
+    return None, None
+
+
 @app.get("/", response_class=HTMLResponse)
-def index(request: Request, abgemeldet: int = 0):
+async def index(request: Request, abgemeldet: int = 0):
     # current_user() reicht hier: die Seite LIEST nur, ob schon jemand angemeldet ist, um
     # zwischen Weiterleitung und Startseite zu entscheiden. Sie wendet keinen Faktor auf die
     # Sitzung an, frischt sie nicht auf und beendet sie nicht — genau dafür verlangt TinySesam
@@ -940,7 +933,7 @@ def index(request: Request, abgemeldet: int = 0):
     page = find_page(data, "")
     if not page:
         raise HTTPException(500, "Die Startseite fehlt in links.json")
-    return render_page(request, user, page, data)
+    return await render_page(request, user, page, data)
 
 
 # ---------------------------------------------------------------- Admin-API
@@ -1228,9 +1221,27 @@ def demo_hw(request: Request):
     })
 
 
+# ---------------------------------------------------------------- Widgets
+
+@app.get("/w/{wtype}/{wid}", response_class=HTMLResponse)
+async def widget_fragment(request: Request, wtype: str, wid: str):
+    """One widget as an HTML fragment, for HTMX. Same visibility as the page it stands on; the
+    answer may be cached by the browser for the widget's `cache` seconds (private: per user)."""
+    user = auth.require_user(request)
+    data = load_links()
+    inst, page = find_widget(data, user, wtype, wid)
+    if inst is None:
+        raise HTTPException(404, "Dieses Widget gibt es nicht")
+    values = await contract.fetch(inst, widget_context(request, user, page, data))
+    resp = templates.TemplateResponse(request, inst.widget.template, values)
+    resp.headers["Cache-Control"] = ("no-store" if values.get("error") or not inst.widget.cache
+                                     else f"private, max-age={inst.widget.cache}")
+    return resp
+
+
 # Muss als LETZTE Route stehen, sonst verschluckt sie /api/… und /auth/….
 @app.get("/{slug}", response_class=HTMLResponse)
-def page_by_slug(request: Request, slug: str):
+async def page_by_slug(request: Request, slug: str):
     user = auth.require_user(request)
     data = load_links()
     page = find_page(data, slug)
@@ -1238,4 +1249,4 @@ def page_by_slug(request: Request, slug: str):
         raise HTTPException(404, "Diese Seite gibt es nicht")
     if page.get("role") and not has_role(user, page["role"]):
         raise HTTPException(404, "Diese Seite gibt es nicht")   # nicht verraten, dass es sie gibt
-    return render_page(request, user, page, data)
+    return await render_page(request, user, page, data)

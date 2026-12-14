@@ -6,7 +6,38 @@ Alle nennenswerten Änderungen an diesem Projekt. Das Format folgt lose
 
 ## [Unveröffentlicht]
 
+### Hinzugefügt
+
+- **Widget contract** (`app/dmb_contract.py`, M-2 T-8): `@widget(type, template=…, config=…, cache=…)` registers a
+  widget in a plain dict `REGISTRY`; every config passes a Pydantic model, so a broken one is refused when the page is
+  saved. A JSON page (`type: builtin`) and a markdown directive create the same `Instance`. Embeddable widgets answer as
+  HTML fragments under `/w/{type}/{id}` with `Cache-Control: private, max-age=<cache>` (errors `no-store`); the
+  fetch result is reused on the server for `cache` seconds.
+- **Module switch `WIDGETS`** (default `links,frames,markdown,news,status,hardware`): only the named widgets are
+  imported. A switched-off widget has no code in the process, its page type and `/w/` address do not exist, and with
+  `markdown` off the markdown renderer is not even loaded. A typo stops the start.
+- **Markdown pages** (page type `markdown`, M-2 T-5): rendered with markdown-it-py (raw HTML off, tables on). A
+  `:::widget{type=… id=… every=…}` block becomes a section that HTMX loads from `/w/…` and refreshes. Images from a
+  foreign origin are rendered as links (nothing is loaded from third parties). The page dialog offers the new kind with
+  a text field. HTMX is loaded only on pages that hold a widget.
+- **Attribute lists** (`app/attr_list.py`, M-2 T-10): the Python-Markdown `attr_list` syntax (`# Title {: #id .class }`,
+  block list on the last line, inline after links, images and code) as a markdown-it-py rule — limited to `id`,
+  `class`, `title` and `lang`.
+- **Hardware widget** `/w/hardware/{id}` (M-2 T-6): CPU, memory, disk, load and uptime of one machine from Prometheus
+  (node_exporter metrics; the server asks, the browser never sees the source) or sample values (`source=demo`).
+- **Demo page „Live“** in the sample data (M-2 T-7): a markdown page whose hardware widget refreshes every 5 s.
+- `UI_LANG` (`de` default, `en`): language of the widget texts; English is the base, German the translation
+  (`app/i18n.py`).
+
 ### Geändert
+
+- Pages run through the widget contract (M-2 T-9): link tree, tabs and markdown are page widgets, news and status are
+  embeddable widgets that a built-in page wraps. Same JSON, same look; news and status can now also stand in a
+  markdown page. The CSP code moved from `main.py` to `app/csp.py`.
+- `w` and `demo` are reserved page addresses: `/demo` was always taken by the look demo, so a page with that address
+  could never be opened.
+- New dependencies, pinned with hashes in `app/requirements.txt`: `markdown-it-py`, `mdit-py-plugins` (with `mdurl`)
+  and `pydantic` as a direct dependency (it came through FastAPI before).
 
 - Dependabot: PyPI is now the only Python index of the `uv` entry in `/app` (`registries:` with `replaces-base: true`), the cause fix for the failing hash refresh (`unknown url type: '/pypi/<name>/json'`, blank index URL of the `git_source` credential; upstream dependabot-core#12260). Test in `tests/test_repo.py`. To be removed once the upstream fix is released.
 - The Dependabot auto-merge and the nightly repeat run are thin callers of the reusable workflows in `Ollornog/repokit-workflows`, pinned to a commit SHA (kit 0.96.0). Dependabot raises that pin at once; the bump is merged by hand.

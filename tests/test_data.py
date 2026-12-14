@@ -101,7 +101,7 @@ r.run("unbekannte Seitenart wird abgelehnt", lambda: raises(lambda: main.validat
     {"slug": "", "title": "Start", "type": "zauber"}])), "Seitenart"))
 r.run("eingebaute Seite braucht bekannte Ansicht", lambda: raises(lambda: main.validate_links(base([
     {"slug": "", "title": "Start", "type": "links"},
-    {"slug": "x", "title": "X", "type": "builtin", "view": "gibtsnicht"}])), "Ansicht"))
+    {"slug": "x", "title": "X", "type": "builtin", "view": "gibtsnicht"}])), "built-in view"))
 r.run("Seite ohne Titel wird abgelehnt", lambda: raises(lambda: main.validate_links(base([
     {"slug": "", "title": "", "type": "links"}])), "Titel"))
 r.run("doppelte Adresse wird abgelehnt", lambda: raises(lambda: main.validate_links(base([

@@ -18,6 +18,8 @@ eines, das den Start verweigert.
 | `DB_PATH` | nein | Sitzungen und Nutzer (SQLite). Vorgabe `/data/tinysesam.db`. |
 | `HTTPS_MODE` | nein | Vorgabe `warn` — der richtige Wert hinter einem TLS-Proxy. TinySesam kennt `off`, `warn` und `force`; alles andere bricht den Start ab. DashMyBoard leitet nicht selbst auf HTTPS um: TLS gehört dem Proxy. |
 | `TRUSTED_PROXIES` | nein | Kommaliste von CIDRs, deren `X-Forwarded-For` geglaubt wird. Die Vorgabe deckt localhost und das Docker-Bridge-Netz ab. |
+| `WIDGETS` | nein | Die Widgets, die diese Instanz lädt, durch Komma getrennt. Vorgabe `links,frames,markdown,news,status,hardware`; `links` ist immer an. Ein nicht genanntes Widget bringt keinen Code in den Prozess: seine Seitenart und seine `/w/`-Adresse gibt es dann nicht. Ein unbekannter Name bricht den Start ab. Siehe [Seiten](pages.de.md#widgets). |
+| `UI_LANG` | nein | Sprache der Widget-Texte: `de` (Vorgabe) oder `en`. Die älteren Teile der Oberfläche sind vorerst nur deutsch. |
 
 ## Der Anbieter
 

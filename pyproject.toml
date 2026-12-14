@@ -28,7 +28,13 @@ dependencies = [
     # Boden 1.9.1: authlib 1.8.x trägt bekannte Lücken; tinysesam verlangt nur >=1.6.12.
     "authlib>=1.9.1",
     # Boden 1.7.6: joserfc 1.7.5 trägt CVE-2026-119284 (über tinysesam/authlib).
-    "joserfc>=1.7.6",
+    "joserfc>=1.7.6",    # The widget contract validates every widget config with a Pydantic model (dmb_contract.py). FastAPI brings
+    # pydantic too, but the app imports it itself, so it is a direct dependency.
+    "pydantic>=2.14.4",
+    # Markdown pages (widget `markdown`): the renderer and its container/attribute plugins. Loaded only when the
+    # markdown widget is switched on.
+    "markdown-it-py>=4.3.0",
+    "mdit-py-plugins>=0.7.0",
 ]
 
 [project.optional-dependencies]

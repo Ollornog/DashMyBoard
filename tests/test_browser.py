@@ -457,7 +457,7 @@ async def run(base: str) -> None:
             # ---- Seitenverwaltung in der Navigation
             r.check("Navigation zeigt alle Seiten", await page.js(
                 "[...document.querySelectorAll('#pagenav > .pagelink')].map(a => a.textContent.trim())")
-                == ["Start", "News", "Status"])
+                == ["Start", "News", "Status", "Live"])
             r.check("„+“ ist im Lesemodus unsichtbar",
                     await page.js("!document.querySelector('.page-add')?.offsetParent"))
 
@@ -501,6 +501,8 @@ async def run(base: str) -> None:
             await asyncio.sleep(0.3)
             r.check("Dialog „Neue Seite“ öffnet",
                     await page.js("document.querySelector('.modal h3')?.textContent") == "Neue Seite")
+            r.check("the dialog offers markdown pages (switched on) with a text field", await page.js(
+                "!!document.querySelector('.modal select option[value=markdown]') && !!document.querySelector('.modal textarea')"))
             await page.js("""
               (() => { const f = document.querySelectorAll('.modal input[type=text]');
                        f[0].value = 'Team'; f[1].value = 'team'; })()
@@ -664,7 +666,7 @@ async def run(base: str) -> None:
             # eigene HTML-Hülle mit <head>, und die hätte als „Seite ohne Favicon“ gezählt (Fehlalarm, 2026-10-08).
             host = urllib.request.urlparse(base).hostname or ""
             await page.goto(base + "/")
-            for weg in ("/", "/news", "/demo", "/gibtsnicht"):
+            for weg in ("/", "/news", "/live", "/demo", "/gibtsnicht"):
                 antwort = await page.js(
                     f"fetch({json.dumps(weg)}).then(async a => [a.headers.get('content-type') || '', await a.text()])")
                 art, html = (antwort or ["", ""])
@@ -679,7 +681,7 @@ async def run(base: str) -> None:
             async def kopf(weg):
                 return await page.js(f"fetch({json.dumps(weg)}).then(a => a.headers.get('content-security-policy') || '')")
 
-            for weg in ("/", "/news", "/status", "/team", "/demo"):
+            for weg in ("/", "/news", "/status", "/team", "/live", "/demo"):
                 csp = await kopf(weg)
                 teile = {t.strip().split(" ")[0]: t.strip() for t in csp.split(";") if t.strip()}
                 r.check(f"CSP auf {weg}", "script-src" in teile and "style-src" in teile, csp or "kein Kopf")
@@ -732,6 +734,25 @@ async def run(base: str) -> None:
                        return m.length === 3 && m.every(i => i.style.width === i.dataset.w + '%'); })()"""))
             r.check("Demo: htmx legt kein eigenes <style> an",
                     await page.js("![...document.querySelectorAll('style')].some(s => s.textContent.includes('htmx-indicator'))"))
+            # ---- M-2 (T-7): a markdown page shows a live widget, loaded and refreshed by HTMX
+            await page.goto(base + "/live")
+            r.check("markdown page: rendered from markdown in the page shell",
+                    await page.js("!!document.querySelector('#shell article[data-markdown] h1')"))
+            r.check("markdown page: HTMX loads the widget fragment from /w/hardware/demo", await bis(
+                page, "document.querySelectorAll('[data-widget=hardware] .meter > i').length === 3", 8))
+            r.check("markdown page: the bars get their width after the swap (vars.js, no style=)", await page.js("""
+              [...document.querySelectorAll('[data-widget=hardware] .meter > i')]
+                .every(i => i.style.width === i.dataset.w + '%')"""))
+            await page.js("window.__swaps = 0; document.body.addEventListener('htmx:afterSettle', () => window.__swaps++)")
+            r.check("markdown page: the widget refreshes on its own (every 5s)", await bis(page, "window.__swaps >= 1", 12))
+            r.check("markdown page: still one widget, refreshed in place",
+                    await page.js("document.querySelectorAll('[data-widget=hardware] .tiles').length") == 1)
+            r.check("markdown page: no style= in the delivered HTML or fragment", await page.js(
+                "Promise.all(['/live', '/w/hardware/demo'].map(w => fetch(w).then(a => a.text())))"
+                ".then(ts => ts.every(t => !/\\sstyle=/.test(t)))"))
+            r.check("markdown page: htmx adds no <style> of its own",
+                    await page.js("![...document.querySelectorAll('style')].some(s => s.textContent.includes('htmx-indicator'))"))
+
             await page.csp_ernten()
             r.check("keine Seite verstößt gegen ihre eigene CSP", not page.csp, "; ".join(page.csp[:5]))
 

@@ -193,6 +193,7 @@
   window.GO_PAGES = {{ flat_pages | tojson }};   // für „Transparenz von anderer Seite übernehmen“
   window.GO_MAX_DEPTH = {{ max_depth | tojson }};   // tiefer legt der Server nichts ab
   window.GO_PAGE_TYPE = {{ page_type | tojson }};
+  window.GO_PAGE_TYPES = {{ page_types | tojson }};   // Seitenarten, die diese Instanz eingeschaltet hat
   // Den Namen des CSRF-Cookies setzt TinySesam (`__Host-…` unter HTTPS) — nie im Skript festschreiben.
   window.GO_CSRF_COOKIE = {{ csrf_cookie | tojson }};
 </script>
