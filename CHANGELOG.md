@@ -8,6 +8,10 @@ Alle nennenswerten Änderungen an diesem Projekt. Das Format folgt lose
 
 ### Hinzugefügt
 
+- **Markdown look** (`article.typeset` in `style.css`): headings, paragraphs, nested lists, links, quotes, inline and block
+  code (scrolls), tables, rules and images for rendered markdown, from the existing theme tokens (light and dark).
+  Only the article's direct children are styled, so widget blocks keep their panel look. The sample page "Live" shows it.
+
 - **Widget contract** (`app/dmb_contract.py`, M-2 T-8): `@widget(type, template=…, config=…, cache=…)` registers a
   widget in a plain dict `REGISTRY`; every config passes a Pydantic model, so a broken one is refused when the page is
   saved. A JSON page (`type: builtin`) and a markdown directive create the same `Instance`. Embeddable widgets answer as
