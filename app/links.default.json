@@ -123,7 +123,7 @@
       "title": "Live",
       "type": "markdown",
       "interval": 12,
-      "markdown": "# Live\n\nA page written in **markdown**. The block below is a widget: HTMX loads it from `/w/hardware/demo` and refreshes it every 5 seconds.\n\n:::widget{type=hardware id=demo every=5s}\n:::\n\nIt shows sample values. Pointed at a Prometheus, the same widget shows a real machine:\n\n```\n:::widget{type=hardware id=web every=15s source=prometheus url=\"http://prometheus:9090\" instance=web:9100}\n:::\n```\n"
+      "markdown": "# Live\n\nA page written in **markdown**. The block below is a widget: HTMX loads it from `/w/hardware/demo` and refreshes it every 5 seconds.\n\n:::widget{type=hardware id=demo every=5s}\n:::\n\nIt shows sample values. Pointed at a Prometheus, the same widget shows a real machine:\n\n```\n:::widget{type=hardware id=web every=15s source=prometheus url=\"http://prometheus:9090\" instance=web:9100}\n:::\n```\n\n## What markdown can do\n\nText with `inline code`, a [link](https://example.com) and a list:\n\n- headings, paragraphs and lists\n  - nested ones too\n- tables and quotes\n\n> A quote stays quiet and set apart.\n\n| Element | Looks |\n|---|---|\n| table | framed, scrolls when narrow |\n| code | monospace, scrolls |\n\n---\n"
     }
   ]
 }

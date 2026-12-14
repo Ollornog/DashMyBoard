@@ -33,6 +33,9 @@ Rohes HTML wird nicht gerendert; Links dürfen auf http(s)-, Mail- und relative 
 Bild von fremder Herkunft erscheint als Link darauf, weil der Browser des Besuchers sonst einen
 Dritten danach fragen würde.
 
+Die gerenderte Seite hat ein eigenes Aussehen (`article.typeset` in `style.css`: Überschriften, Listen, Links,
+Zitate, Code, Tabellen, Linien, Bilder, aus den Theme-Tokens, hell und dunkel). Widget-Blöcke behalten ihr Panel-Aussehen.
+
 **Widgets** stehen in einem Block:
 
 ```

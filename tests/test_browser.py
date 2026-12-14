@@ -753,6 +753,33 @@ async def run(base: str) -> None:
             r.check("markdown page: htmx adds no <style> of its own",
                     await page.js("![...document.querySelectorAll('style')].some(s => s.textContent.includes('htmx-indicator'))"))
 
+            # ---- rendered markdown has its own look (article.typeset), widgets keep theirs
+            cs = ("(sel, prop) => { const e = document.querySelector(sel); return e ? getComputedStyle(e)[prop] : null; }")
+            async def css(sel, prop):
+                return await page.js(f"({cs})({sel!r}, {prop!r})")
+            h2 = float((await css("article.typeset > h2", "fontSize") or "0").rstrip("px"))
+            p_ = float((await css("article.typeset > p", "fontSize") or "0").rstrip("px"))
+            r.check("markdown style: h2 is larger than a paragraph", h2 > p_ > 0, f"{h2} vs {p_}")
+            r.check("markdown style: a table has a border and its own display",
+                    await css("article.typeset > table td", "borderTopWidth") == "1px"
+                    and await css("article.typeset > table", "overflowX") == "auto")
+            r.check("markdown style: a code block scrolls instead of widening the page",
+                    await css("article.typeset > pre", "overflowX") == "auto")
+            r.check("markdown style: inline code is monospace with a background",
+                    "mono" in (await css("article.typeset > p code", "fontFamily") or "").lower()
+                    and await css("article.typeset > p code", "backgroundColor") not in (None, "rgba(0, 0, 0, 0)"))
+            r.check("markdown style: a quote has a left rule and the nested list is indented",
+                    await css("article.typeset > blockquote", "borderLeftWidth") == "3px"
+                    and float((await css("article.typeset > ul ul", "paddingLeft") or "0").rstrip("px")) > 0)
+            r.check("markdown style: the widget block keeps the panel look (not restyled as prose)",
+                    await css("article.typeset > section[data-widget]", "borderTopWidth") == "1px"
+                    and await css("article.typeset > section[data-widget]", "maxWidth") == "none"
+                    and await css("article.typeset > section[data-widget]", "lineHeight")
+                    != await css("article.typeset > p", "lineHeight"))
+            await page.js("document.querySelector('article.typeset > p').append(Object.assign(document.createElement('img'), {id: 'probe-img'}))")
+            r.check("markdown style: images never exceed their box",
+                    await css("article.typeset > p #probe-img", "maxWidth") == "100%")
+
             await page.csp_ernten()
             r.check("keine Seite verstößt gegen ihre eigene CSP", not page.csp, "; ".join(page.csp[:5]))
 

@@ -781,6 +781,49 @@ body.edit-content .tile-flat:hover {
   font-weight: 600;
 }
 
+/* Rendered markdown (page type markdown, article.typeset). Everything hangs on the article's direct
+   children and the elements inside them, so a widget block (a <section class="panel">) keeps its own
+   look: no rule here matches a section or anything within one. */
+.typeset > h1, .typeset > h2, .typeset > h3, .typeset > h4, .typeset > p, .typeset > ul, .typeset > ol,
+.typeset > blockquote { max-width: 72ch; line-height: 1.65; overflow-wrap: anywhere; }
+.typeset > h1, .typeset > h2, .typeset > h3, .typeset > h4 {
+  font-family: var(--serif); font-weight: 600; line-height: 1.25; margin: 1.6em 0 0.5em;
+}
+.typeset > h1 { font-size: 2rem; margin-top: 0; }
+.typeset > h2 { font-size: 1.5rem; padding-bottom: 0.25em; border-bottom: 1px solid var(--line); }
+.typeset > h3 { font-size: 1.2rem; }
+.typeset > h4 { font-size: 1rem; color: var(--muted); }
+.typeset > p, .typeset > ul, .typeset > ol, .typeset > blockquote, .typeset > pre, .typeset > table { margin: 0 0 1em; }
+.typeset > ul, .typeset > ol { padding-left: 1.5em; }
+.typeset > ul ul, .typeset > ul ol, .typeset > ol ul, .typeset > ol ol { margin: 0.3em 0 0.3em; padding-left: 1.4em; }
+.typeset > ul li, .typeset > ol li { margin: 0.2em 0; }
+.typeset > p a, .typeset > ul a, .typeset > ol a, .typeset > blockquote a, .typeset > table a {
+  color: var(--accent-ui); text-decoration: underline; text-underline-offset: 0.15em;
+}
+.typeset > blockquote {
+  padding: 0.2em 1em; color: var(--muted);
+  border-left: 3px solid var(--accent-ui); background: var(--chip); border-radius: 0 8px 8px 0;
+}
+.typeset > blockquote > :first-child { margin-top: 0; }
+.typeset > blockquote > :last-child { margin-bottom: 0; }
+.typeset > p code, .typeset > ul code, .typeset > ol code, .typeset > blockquote code, .typeset > table code,
+.typeset > pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88em;
+  background: var(--chip); border: 1px solid var(--line);
+}
+.typeset > p code, .typeset > ul code, .typeset > ol code, .typeset > blockquote code, .typeset > table code {
+  padding: 0.1em 0.35em; border-radius: 5px;
+}
+.typeset > pre { padding: 12px 14px; border-radius: 10px; overflow-x: auto; line-height: 1.5; }
+.typeset > pre code { background: none; border: 0; padding: 0; font-size: inherit; }
+.typeset > table {
+  display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-size: 0.92em;
+}
+.typeset > table th, .typeset > table td { padding: 7px 12px; border: 1px solid var(--line); text-align: left; }
+.typeset > table th { background: var(--chip); font-weight: 600; }
+.typeset > hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
+.typeset > p img, .typeset > ul img, .typeset > ol img, .typeset > table img { max-width: 100%; height: auto; }
+
 .table { display: grid; gap: 2px; overflow-x: auto; }
 
 .row {

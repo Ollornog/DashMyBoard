@@ -31,6 +31,9 @@ Raw HTML is not rendered; links may point to http(s), mail and relative addresse
 foreign origin is shown as a link to it, because the visitor's browser would otherwise ask a third
 party for it.
 
+The rendered page has its own look (`article.typeset` in `style.css`: headings, lists, links, quotes, code, tables,
+rules, images, from the theme tokens, light and dark). Widget blocks keep their own panel look.
+
 **Widgets** stand in a block:
 
 ```
