@@ -1148,7 +1148,8 @@ body.edit-marks [data-edit]:empty::before,
 
 .field input[type="text"],
 .field input[type="color"],
-.field select {
+.field select,
+.field textarea {
   width: 100%;
   padding: 9px 11px;
   background: var(--paper);
@@ -1160,6 +1161,7 @@ body.edit-marks [data-edit]:empty::before,
 }
 
 .field input[type="color"] { height: 38px; padding: 4px; cursor: pointer; }
+.field textarea { min-height: 12rem; resize: vertical; font-family: ui-monospace, monospace; font-size: 0.8rem; }
 
 .field-check { display: flex; align-items: center; gap: 9px; }
 .field-check > span { margin: 0; order: 2; }

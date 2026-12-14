@@ -48,7 +48,9 @@ COPY --from=build /opt/venv /opt/venv
 WORKDIR /app
 # links.default.json, icons_seed und bg_seed sind nur die Erstbefüllung; die aktive
 # Fassung liegt unter /data (Volume) und wird vom Bearbeiten-Modus geschrieben.
-COPY main.py mockups.py links.default.json ./
+# All modules of the app (main, the widget contract, markdown renderer, …) and the widgets.
+COPY *.py links.default.json ./
+COPY widgets ./widgets
 COPY icons_seed ./icons_seed
 COPY bg_seed ./bg_seed
 COPY templates ./templates

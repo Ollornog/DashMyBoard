@@ -5,7 +5,7 @@
 Seiten stehen in `links.json`, nicht im Code. Ein Administrator legt sie unter
 **Einstellungen (Zahnrad) → Seiten** an.
 
-## Die drei Arten
+## Die Arten
 
 ### Linktree (`links`)
 
@@ -26,11 +26,48 @@ nur die Reiter selbst.
 Je Seite legt man fest, welcher Reiter beim Aufruf lädt (*Startreiter*). Der offene Reiter steht
 im Adress-Fragment (`#r=1`) und übersteht damit ein Neuladen.
 
+### Markdown (`markdown`)
+
+Eine Seite in Markdown (CommonMark plus Tabellen und Durchstreichen), bearbeitet im Seitendialog.
+Rohes HTML wird nicht gerendert; Links dürfen auf http(s)-, Mail- und relative Adressen zeigen; ein
+Bild von fremder Herkunft erscheint als Link darauf, weil der Browser des Besuchers sonst einen
+Dritten danach fragen würde.
+
+**Widgets** stehen in einem Block:
+
+```
+:::widget{type=hardware id=web every=15s source=prometheus url="http://prometheus:9090" instance=web:9100}
+:::
+```
+
+`type` und `id` sind Pflicht (`#web` geht auch als id), `every` setzt die Auffrischung (`10s`, `2m`,
+`1h`; mindestens 2 s; ohne gilt die Vorgabe des Widgets, `0` lädt einmal). Alle übrigen Attribute
+sind die Konfiguration des Widgets. Werte mit anderen Zeichen als Buchstaben, Ziffern, `_`, `:` und
+`-` brauchen Anführungszeichen. Text zwischen den beiden `:::`-Zeilen erscheint, bis das Widget
+geladen ist. Geprüft wird beim Speichern: ein unbekanntes Widget, ein falscher Wert oder dasselbe
+`type`/`id` zweimal in `links.json` wird mit Begründung abgelehnt.
+
+**Attributlisten** (die Schreibweise von Python-Markdowns `attr_list`, Doppelpunkt optional):
+
+```
+# Eine Überschrift {: #intro .lead }
+
+Ein Absatz.
+{: .note }
+
+- ein Punkt {: .done }
+
+[ein Link](https://example.com){: .ext title="Öffnet eine neue Seite" }
+```
+
+Angenommen werden nur `id`, `class`, `title` und `lang`; eine Klammer, die anderes verlangt, bleibt
+Text.
+
 ### Eingebaut (`builtin`)
 
-Eine mitgelieferte Ansicht: `news` und `status` (beides Attrappen, siehe `app/mockups.py`). Sie
-lassen sich weder ändern noch löschen, nur umsortieren. Eine neue braucht ein Template und einen
-Eintrag in `BUILTIN_VIEWS`.
+Ein mitgeliefertes Widget als ganze Seite: `news` und `status` (beides Attrappen, siehe
+`app/mockups.py`). Sie lassen sich weder ändern noch löschen, nur umsortieren. Eine neue braucht ein
+Widget-Modul (siehe [Widgets](#widgets)).
 
 Die Startseite (leere Adresse) und die eingebauten Seiten sind **gesperrt**: nur ihre Reihenfolge
 ist änderbar.
@@ -43,8 +80,33 @@ Mitglieder dieser OIDC-Gruppe sehen es. Eine Seite, die jemand nicht sehen darf,
 
 ## Reservierte Adressen
 
-`api`, `auth`, `static`, `icons`, `bg`, `healthz` gehören der Anwendung. Die generische Seitenroute
+`api`, `auth`, `static`, `icons`, `bg`, `healthz`, `w`, `demo` gehören der Anwendung. Die generische Seitenroute
 wird **zuletzt** registriert, sonst verschluckt sie diese Pfade.
+
+## Widgets
+
+Alles, was eine Seite zeigt, kommt aus einem Widget: ein Template, ein Konfigurationsmodell und eine
+Funktion, die aus der Konfiguration Werte macht (`app/dmb_contract.py`, die Widgets in
+`app/widgets/`). Linktree, Reiter und Markdown sind *Seiten-Widgets* — sie rendern eine ganze Seite.
+Die übrigen sind *einbettbar*: sie antworten als HTML-Fragment unter `/w/{type}/{id}` (HTMX lädt es),
+mit `Cache-Control: private, max-age=<cache>`, und stehen entweder allein auf einer eingebauten
+Seite oder in einem Markdown-Block. Ein Widget sieht dieselben Rollen wie seine Seite: auf einer
+Seite, die jemand nicht öffnen darf, antworten auch ihre Widgets mit `404`.
+
+Welche Widgets eine Instanz lädt, legt `WIDGETS` fest ([Konfiguration](configuration.de.md)); ein
+nicht genanntes Widget bringt keinen Code in den Prozess.
+
+| Widget | Art | Konfiguration |
+|--------|-----|---------------|
+| `links`, `frames`, `markdown` | Seite | die Seite selbst |
+| `news`, `status` | einbettbar, eingebaute Seite | keine (Beispieldaten) |
+| `hardware` | einbettbar | `source` (`demo` oder `prometheus`), `url`, `instance`, `mount` (Vorgabe `/`), `title` |
+
+**`hardware`** zeigt CPU, Arbeitsspeicher, Datenträger, Last und Laufzeit eines Rechners. Mit
+`source=prometheus` fragt der Server die HTTP-API von Prometheus (`/api/v1/query`) nach den
+node_exporter-Metriken von `instance` — Prometheus hat keine eigene Anmeldung, bleibt also dort, wo
+nur das Dashboard es erreicht, und der Browser spricht nie mit ihm. Eine Quelle, die nicht antwortet,
+zeigt einen kurzen Hinweis ohne ihre Adresse. `source=demo` (Vorgabe) zeigt Beispielwerte.
 
 ## Warum sich der eigene Dienst meist nicht einbetten lässt
 

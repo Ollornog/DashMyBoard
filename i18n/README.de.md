@@ -26,13 +26,19 @@ in einem Volume.
 
 ## Was es kann
 
-**Seiten sind Daten, kein Code.** Ein Administrator legt sie im Browser an. Drei Arten:
+**Seiten sind Daten, kein Code.** Ein Administrator legt sie im Browser an. Vier Arten:
 
 | Art | Was sie ist | Inhalt bearbeitbar |
 |-----|-------------|--------------------|
 | **Linktree** | Container, Gruppen und Einträge — die klassische Startseite | ja |
 | **Reiter** | Die Lesezeichenleiste wird zur Reiterleiste, der Inhalt lädt in einem `iframe` | nur die Reiter |
+| **Markdown** | Text in Markdown, mit Live-Widgets in `:::widget{…}`-Blöcken | ja |
 | **Eingebaut** | Eine mitgelieferte Ansicht (`news`, `status`) | nein |
+
+**Widgets sind Adressen.** Jedes Widget ist ein serverseitig gerendertes HTML-Fragment unter
+`/w/{type}/{id}`, das HTMX lädt und auffrischt, mit eigenem `Cache-Control`. Eine Konfiguration, die
+nicht zum Widget passt, wird schon beim Speichern abgelehnt. Geladen werden nur die eingeschalteten
+Widgets (`WIDGETS`) — siehe [`docs/pages.de.md`](docs/pages.de.md#widgets).
 
 **Alles andere wird dort geändert, wo man es sieht.** Ein Bleistift schaltet den
 Bearbeiten-Modus ein: in Titel tippen, Einträge zwischen Gruppen und Containern ziehen, bis zu

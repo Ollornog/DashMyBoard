@@ -24,13 +24,19 @@ No database server, no build step: content lives in a single `links.json` inside
 
 ## What it does
 
-**Pages are data, not code.** An administrator creates them in the browser. Three kinds:
+**Pages are data, not code.** An administrator creates them in the browser. Four kinds:
 
 | Kind | What it is | Editable content |
 |------|------------|------------------|
 | **Link tree** | Containers, groups and entries — the classic start page | yes |
 | **Tabs** | The bookmark bar becomes a tab bar; the content loads in an `iframe` | the tabs only |
+| **Markdown** | Text written in markdown, with live widgets in `:::widget{…}` blocks | yes |
 | **Built-in** | A view shipped with the app (`news`, `status`) | no |
+
+**Widgets are URLs.** Each widget is a server-rendered HTML fragment under `/w/{type}/{id}`, loaded
+and refreshed by HTMX, with its own `Cache-Control`. A config that does not fit the widget is refused
+when the page is saved. Only the widgets you switch on (`WIDGETS`) are loaded at all — see
+[`docs/pages.md`](docs/pages.md#widgets).
 
 **Everything else is edited where you see it.** A pencil turns on edit mode: type into titles,
 drag entries between groups and containers, nest them up to three levels deep, drop bookmarks

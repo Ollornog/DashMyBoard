@@ -1,8 +1,4 @@
-{% extends "page.html" %}
-{% block title %}News — {{ site_title }}{% endblock %}
-
-{% block main %}
-<main class="sheet">
+{#- Widget `news` (fragment): on its built-in page inside <main class="sheet">, in markdown under /w/news/{id}. -#}
   <header class="sheet-head">
     <h1>News</h1>
     <p>Was sich im Stack getan hat.</p>
@@ -22,5 +18,3 @@
     </article>
     {% endfor %}
   </div>
-</main>
-{% endblock %}

@@ -1,0 +1,28 @@
+{#- Widget `hardware` (fragment, /w/hardware/{id}). Values come finished from the ViewModel
+    (widgets/hardware.py); bar widths travel as data-w and are set by vars.js, not style=. -#}
+<h2>{{ title or t("hw.title") }}{% if sample %} <span class="mock">{{ t("widget.sample") }}</span>{% endif %}</h2>
+{% if error %}
+<p data-widget-down>{{ t("widget.source_down") }}</p>
+{% else %}
+<div class="tiles">
+  {% for m in meters %}
+  <div class="stat" data-metric="{{ loop.index0 }}">
+    <span class="stat-label">{{ t(m.label) }}</span>
+    <span class="stat-value">{{ m.text }}</span>
+    {% if m.value is not none %}
+    <span class="meter" role="progressbar" aria-label="{{ t(m.label) }}"
+          aria-valuenow="{{ m.value }}" aria-valuemin="0" aria-valuemax="100"><i data-w="{{ m.value }}"></i></span>
+    {% endif %}
+  </div>
+  {% endfor %}
+  <div class="stat">
+    <span class="stat-label">{{ t("hw.load") }}</span>
+    <span class="stat-value">{{ load }}</span>
+  </div>
+  <div class="stat">
+    <span class="stat-label">{{ t("hw.uptime") }}</span>
+    <span class="stat-value">{{ up_days }}</span>
+    <span class="stat-hint">{{ t("hw.days") }}</span>
+  </div>
+</div>
+{% endif %}

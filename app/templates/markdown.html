@@ -1,0 +1,23 @@
+{#- A markdown page. `markdown_html` comes from markdown-it with raw HTML switched off, so every
+    tag in it was made by the renderer and every text escaped there (see markdown_render.py).
+    HTMX is loaded only when the page holds a widget block. -#}
+{% extends "page.html" %}
+{% block title %}{{ page_title }} — {{ site_title }}{% endblock %}
+
+{% block main %}
+<main class="sheet">
+  <article class="typeset" data-markdown>
+{{ markdown_html | safe }}
+  </article>
+</main>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+{% if has_widgets %}
+{# No eval, no scripts from fragments, and no <style> of its own for the loading indicator —
+   that one would have no nonce and hang on the CSP. #}
+<meta name="htmx-config" content='{"includeIndicatorStyles": false, "allowEval": false, "allowScriptTags": false}'>
+<script src="/static/htmx.min.js" defer></script>
+{% endif %}
+{% endblock %}

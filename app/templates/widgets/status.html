@@ -1,8 +1,4 @@
-{% extends "page.html" %}
-{% block title %}Status — {{ site_title }}{% endblock %}
-
-{% block main %}
-<main class="sheet">
+{#- Widget `status` (fragment): on its built-in page inside <main class="sheet">, in markdown under /w/status/{id}. -#}
   <header class="sheet-head">
     <h1>Status</h1>
     <p>Flotte, Auslastung und Sicherungen.</p>
@@ -60,5 +56,3 @@
       {% endfor %}
     </div>
   </section>
-</main>
-{% endblock %}

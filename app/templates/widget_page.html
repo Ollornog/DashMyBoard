@@ -1,0 +1,10 @@
+{#- A built-in page (JSON page of type `builtin`): the shell around one widget fragment.
+    Same DOM as before the widget contract, so the look does not change. -#}
+{% extends "page.html" %}
+{% block title %}{{ page_title }} — {{ site_title }}{% endblock %}
+
+{% block main %}
+<main class="sheet">
+{% include widget_template %}
+</main>
+{% endblock %}

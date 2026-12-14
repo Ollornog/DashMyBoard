@@ -800,6 +800,12 @@
       } else if (f.type === "icon") {
         el = iconField(f.value || "");
         row.classList.add("field-icon");
+      } else if (f.type === "textarea") {
+        el = document.createElement("textarea");
+        el.rows = f.rows || 10;
+        el.spellcheck = false;
+        el.value = f.value == null ? "" : f.value;
+        if (f.placeholder) el.placeholder = f.placeholder;
       } else if (f.type === "info") {
         el = document.createElement("p");
         el.className = "field-info";
@@ -1605,10 +1611,21 @@
       if (!istOrdner || neu) {
         felder.push({
           key: "type", label: "Art", type: "select", value: page.type || "links",
+          // Only the kinds this instance has switched on (WIDGETS); a page keeps its own kind.
           options: [{ value: "links", label: "Linktree (Container und Einträge)" },
                     { value: "frames", label: "Reiter (Inhalt eingebettet)" },
-                    { value: "folder", label: "Ordner (Auswahlmenü in der Leiste)" }],
+                    { value: "markdown", label: "Markdown (Text mit Widgets)" },
+                    { value: "folder", label: "Ordner (Auswahlmenü in der Leiste)" }]
+            .filter(function (o) {
+              return o.value === page.type || (window.GO_PAGE_TYPES || []).indexOf(o.value) >= 0;
+            }),
         });
+      }
+
+      if (!istOrdner && (neu || page.type === "markdown")) {
+        felder.push({ key: "markdown", label: "Inhalt (nur bei Markdown)", type: "textarea",
+                      value: page.markdown || "",
+                      placeholder: "# Titel\n\n:::widget{type=hardware id=web}\n:::" });
       }
 
       if (!istOrdner) {
@@ -1660,6 +1677,8 @@
             put(ziel, "role", v.role);
             if (art === "frames") put(ziel, "start", v.start || "");
             else delete ziel.start;
+            if (art === "markdown") ziel.markdown = v.markdown || "";
+            else delete ziel.markdown;
             if (art !== "links") delete ziel.sections;
             else if (!ziel.sections) ziel.sections = [];
             delete ziel.children;
