@@ -1,12 +1,12 @@
 # Direkte Abhängigkeiten des Abbilds. Die Auflösung MIT Prüfsummen steht in
 # requirements.txt — erzeugt, nie von Hand bearbeitet (Befehl im Kopf dort).
 # Dieselben Einträge stehen in pyproject.toml; ein Hygiene-Test hält beide zusammen.
-fastapi>=0.168.1
+fastapi>=0.168.4
 # Boden 3.1.6: ältere 3.1.x tragen bekannte Lücken; siehe pyproject.toml.
 jinja2>=3.1.6
 # Plain uvicorn plus httptools and uvloop, which it picks up by itself. `[standard]` also pulled pyyaml, watchfiles,
 # websockets and python-dotenv (unused); pyyaml 6.0.3 has no wheel for CPython 3.15. See pyproject.toml.
-uvicorn>=0.57.0
+uvicorn>=0.58.0
 httptools>=0.9.0
 uvloop>=0.24.0; sys_platform != 'win32' and sys_platform != 'cygwin' and platform_python_implementation != 'PyPy'
 # The auth library comes from PyPI. The exact version is pinned WITH hashes in requirements.txt (a file on PyPI cannot be
@@ -17,11 +17,11 @@ tinysesam[oidc]>=0.38.1
 # main.py imports httpx itself (the link check); until now it came only through tinysesam[oidc].
 httpx>=0.29.0
 # Boden 1.9.1: authlib 1.8.x trägt bekannte Lücken; tinysesam verlangt nur >=1.6.12.
-authlib>=1.9.11
+authlib>=1.10.0
 # Boden 1.7.6: joserfc 1.7.5 trägt CVE-2026-119284 (über tinysesam/authlib), audit rot seit 2026-11-04.
 joserfc>=1.8.0
 # The widget contract validates widget configs with Pydantic models (dmb_contract.py); see pyproject.toml.
 pydantic>=2.14.4
 # Markdown pages: renderer plus the container and attribute plugins (widget `markdown`).
-markdown-it-py>=4.3.0
-mdit-py-plugins>=0.7.0
+markdown-it-py>=4.4.0
+mdit-py-plugins>=0.8.0
