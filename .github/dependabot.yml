@@ -98,6 +98,10 @@ updates:
       interval: weekly
     groups:
       # Wie oben: Patch und Minor gebündelt, Majors einzeln.
+      # Own library first: Dependabot puts an update into the FIRST group it matches, so a TinySesam release
+      # gets its own PR instead of waiting for the rest of `klein` (the repokit kit warns without this group).
+      eigene:
+        patterns: ["tinysesam"]
       klein:
         patterns: ["*"]
         update-types: ["patch", "minor"]
