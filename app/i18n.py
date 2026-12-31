@@ -1,8 +1,8 @@
 """Interface texts of the widgets: English is the base, German the translation.
 
 The older parts of the interface still carry German text in their templates; they move here when
-they are touched (backlog T-20). `UI_LANG` picks the language; the default stays German because
-that is what the rest of the interface speaks today.
+they are touched (backlog T-20). `UI_LANG` picks the language; English is the default because it is
+the base language, `UI_LANG=de` switches to the German table.
 """
 from __future__ import annotations
 
@@ -22,6 +22,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "hw.uptime": "Uptime",
         "hw.days": "days",
         "hw.load": "Load (1 min)",
+        "hw.processes": "Processes",
     },
     "de": {
         "widget.loading": "lädt …",
@@ -36,10 +37,11 @@ TEXTS: dict[str, dict[str, str]] = {
         "hw.uptime": "Laufzeit",
         "hw.days": "Tage",
         "hw.load": "Last (1 min)",
+        "hw.processes": "Prozesse",
     },
 }
 
-UI_LANG = os.environ.get("UI_LANG", "de")
+UI_LANG = os.environ.get("UI_LANG", "en")
 if UI_LANG not in TEXTS:
     raise RuntimeError(f"UI_LANG={UI_LANG!r} is not supported — one of {', '.join(sorted(TEXTS))}")
 

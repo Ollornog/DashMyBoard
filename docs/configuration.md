@@ -18,7 +18,7 @@ a dashboard that silently starts with a stranger's URL is worse than one that re
 | `HTTPS_MODE` | no | Default `warn` — the right value behind a TLS proxy. TinySesam accepts `off`, `warn` and `force`; anything else stops the start. DashMyBoard does not redirect to HTTPS itself: TLS belongs to the proxy. |
 | `TRUSTED_PROXIES` | no | Comma-separated CIDRs whose `X-Forwarded-For` is believed. Default covers localhost and the Docker bridge. |
 | `WIDGETS` | no | The widgets this instance loads, comma-separated. Default `links,frames,markdown,news,status,hardware`; `links` is always on. A widget that is not named brings no code into the process: its page type and its `/w/` address do not exist. An unknown name stops the start. See [Pages](pages.md#widgets). |
-| `UI_LANG` | no | Language of the widget texts: `de` (default) or `en`. The older parts of the interface are German only for now. |
+| `UI_LANG` | no | Language of the widget texts: `en` (default) or `de`. The older parts of the interface are German only for now. |
 
 ## The provider
 

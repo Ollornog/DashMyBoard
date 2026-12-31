@@ -6,6 +6,11 @@ Alle nennenswerten Änderungen an diesem Projekt. Das Format folgt lose
 
 ## [Unveröffentlicht]
 
+### Geändert
+
+- `UI_LANG` now defaults to `en` (English is the base language); the widget texts and the `/demo/hw` fragment no longer show
+  German on an English page. Set `UI_LANG=de` for the German texts. (todo @d823ca)
+
 ### Hinzugefügt
 
 - **Markdown look** (`article.typeset` in `style.css`): headings, paragraphs, nested lists, links, quotes, inline and block

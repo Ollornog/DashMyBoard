@@ -470,6 +470,44 @@ def _switch_typo():
 
 r.run("a typo in WIDGETS stops the start", _switch_typo)
 
+LANG_PROBE = """
+from fastapi.testclient import TestClient
+import main as m
+print(TestClient(m.app).get("/demo/hw").text)
+"""
+
+
+def _lang(lang):
+    d = fresh_data_dir("dmb-lang-")
+    env = {**os.environ, **BASE_ENV, "DATA_DIR": str(d), "DB_PATH": str(d / "t.db"),
+           "BASE_URL": "https://dash.example.com"}
+    env.pop("UI_LANG", None)
+    if lang:
+        env["UI_LANG"] = lang
+    try:
+        out = subprocess.run([sys.executable, "-c", LANG_PROBE], cwd=APP, env=env, capture_output=True, text=True,
+                             timeout=120)
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+    if out.returncode:
+        raise AssertionError(out.stderr[-600:])
+    return out.stdout
+
+
+def _lang_default():
+    html = _lang(None)
+    true("Memory" in html and "Disk" in html and "days" in html, html[:300])
+    true("Arbeitsspeicher" not in html and "Datenträger" not in html and "Tage" not in html, "German on the default")
+
+
+def _lang_de():
+    html = _lang("de")
+    true("Arbeitsspeicher" in html and "Datenträger" in html and "Tage" in html, html[:300])
+
+
+r.run("UI_LANG unset: the hardware demo speaks English (base language)", _lang_default)
+r.run("UI_LANG=de: the hardware demo speaks German via the table", _lang_de)
+
 prom.shutdown()
 shutil.rmtree(data_dir, ignore_errors=True)
 sys.exit(r.done())
