@@ -2,7 +2,7 @@
 id: M-1
 type: Milestone
 title: Durchstich — eine echte Seite als Multi-Site-Instanz
-status: offen
+status: erledigt
 tags: [engine, multi-site]
 created: 2026-07-23
 ---
@@ -19,3 +19,5 @@ löst die Probleme, die man sich vorgestellt hat — nicht die, die auftreten.
 
 **Geparkt (2026-11-19):** Die einzige produktive Instanz wurde stillgelegt; bis zu einem neuen
 Anwendungsfall ist keine weitere Arbeit geplant. Das Repository bleibt aktiv (nicht archiviert).
+
+Closed (2026-12-31, backlog diet): parked since 2026-11-19 with the production instance; all its tasks are done or closed.

@@ -11,6 +11,10 @@ Alle nennenswerten Änderungen an diesem Projekt. Das Format folgt lose
 - `UI_LANG` now defaults to `en` (English is the base language); the widget texts and the `/demo/hw` fragment no longer show
   German on an English page. Set `UI_LANG=de` for the German texts. (todo @d823ca)
 
+### Entfernt
+
+- Backlog diet: ideas without a user closed (multi-site, extra widgets, signing, Beszel source, E2E against a real provider).
+
 ### Hinzugefügt
 
 - **Markdown look** (`article.typeset` in `style.css`): headings, paragraphs, nested lists, links, quotes, inline and block
