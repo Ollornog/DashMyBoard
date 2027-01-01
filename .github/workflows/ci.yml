@@ -76,7 +76,7 @@ jobs:
         uses: browser-actions/setup-chrome@48ad923757ca74d66703209fe939badbdf80f2f4  # v2.2.0
 
       - name: Abhängigkeiten
-        run: pip install -e ".[dev]"
+        run: pip install -e "."
 
       # Der Vorher-Stand macht den Rückstands-Check unten ENTSCHEIDBAR. Er muss NACH
       # der Installation liegen: `pip install -e` erzeugt `*.egg-info`, und ohne diesen
@@ -86,15 +86,28 @@ jobs:
 
       # B-1: the browser test runs the Chrome installed above (`CHROME`), not the runner image's preinstalled
       # google-chrome, whose files are still cold on the image disk of a fresh runner.
+      # BROWSER_TRAIL_DIR: a red wait in the browser test leaves screenshot, DOM, console and network here (kit driver);
+      # the upload step below attaches them to the run. Outside the tree, so the residue check does not see it.
       - name: Suite (Fach + Browser + Hygiene)
         run: ./scripts/check.sh
         env:
           CHROME: ${{ steps.chrome.outputs.chrome-path }}
+          BROWSER_TRAIL_DIR: ${{ runner.temp }}/browser-trail
 
       - name: Wiederholbarkeit — dieselbe Suite ein zweites Mal
         run: ./scripts/check.sh
         env:
           CHROME: ${{ steps.chrome.outputs.chrome-path }}
+          BROWSER_TRAIL_DIR: ${{ runner.temp }}/browser-trail
+
+      - name: Spur des Browser-Tests (nur bei Rot)
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: browser-trail-${{ matrix.python }}
+          path: ${{ runner.temp }}/browser-trail
+          if-no-files-found: ignore
+          retention-days: 7
 
       # Dieselbe Prüfung, die der pre-push-Hook fährt. Vorher stand hier ein roher
       # `git status --porcelain`, der `.ci-allow-dirty` nicht kannte — das verbindliche

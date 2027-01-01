@@ -4,7 +4,7 @@ name: audit
 # eine Meldung ist kein Tor: ein PR mit einer verwundbaren Auflösung würde grün.
 #
 # Geprüft werden vier Auflösungen, weil jede eine andere Zusage trägt:
-#   neu    — was `pip install dashmyboard[dev]` heute zieht
+#   neu    — was `pip install dashmyboard` heute zieht
 #   boden  — die niedrigste erlaubte Fassung jeder direkten Abhängigkeit (`lowest-direct`):
 #            die Zusage der `>=`-Grenzen in pyproject.toml. Dependabot hebt einen offenen
 #            `>=`-Boden nie an; erscheint ein Advisory für den Boden, wird dieser Lauf rot.

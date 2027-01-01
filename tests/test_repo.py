@@ -18,7 +18,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _harness import Report  # noqa: E402
 import subprocess  # noqa: E402
-from _kit import backlog, hygiene, manifest  # noqa: E402
+from _kit import backlog, browser, hygiene, manifest  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 r = Report("Hygiene — Repo")
@@ -64,7 +64,7 @@ PFLICHT = [
     "TODO.md", ".github/workflows/release.yml",
     "scripts/_residue_check.sh", "tests/_kit/hygiene.py",
     "scripts/_backlog.py", "tests/_kit/backlog.py", "backlog/README-KONVENTION.md",
-    "tests/_kit/manifest.py",
+    "tests/_kit/manifest.py", "tests/_kit/browser.py", "tests/_kit/browser.mjs",
     ".github/dependabot.yml",
     "CODE_OF_CONDUCT.md", "i18n/CODE_OF_CONDUCT.de.md",
 ]
@@ -336,6 +336,10 @@ r.check("run_all.py findet die Suiten automatisch", "glob(" in run_all or "iterd
 # ---- Ausführbarkeit
 r.check("scripts/check.sh ist ausführbar", (ROOT / "scripts/check.sh").stat().st_mode & 0o111)
 r.check(".githooks/pre-push ist ausführbar", (ROOT / ".githooks/pre-push").stat().st_mode & 0o111)
+
+# ---- Browser-Suiten warten auf Zustände (Kit-Treiber), keine festen Pausen
+_bp = browser.pruefe_feste_pausen(str(ROOT))
+r.check("browser suites wait for states, no fixed pauses", not _bp, " | ".join(_bp[:3]))
 
 # ---- Backlog: Struktur, Verweise, generierter Index
 # Der Backlog gehoert zum Repo, also prueft ihn die Suite. Einer, der nur "meistens

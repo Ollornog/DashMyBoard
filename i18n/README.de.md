@@ -130,7 +130,7 @@ Einen `latest`-Tag gibt es bewusst nicht: ein wandernder Tag macht jeden Neustar
 ## Entwicklung
 
 ```bash
-pip install -e ".[dev]"
+pip install -e "."
 ./scripts/check.sh          # Fach-, Browser- und Hygiene-Tests
 ./scripts/check.sh --fast   # ohne Browser-Test
 git config core.hooksPath .githooks

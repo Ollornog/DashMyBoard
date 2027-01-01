@@ -8,6 +8,13 @@ Alle nennenswerten Änderungen an diesem Projekt. Das Format folgt lose
 
 ### Geändert
 
+- Browser test: the shared browser kit is adopted (`repokit sync --browser`, kit 0.103.0). `tests/test_browser.py` drives Chrome
+  through `tests/_kit/browser.py` (DevTools over a pipe instead of a port and the `websockets` library; a red wait names where
+  the page stood and leaves a trail in `BROWSER_TRAIL_DIR`, which CI attaches as an artifact on red). The 32 fixed
+  `asyncio.sleep` pauses wait for the real state instead (dialog open, toast shown, link in the navigation, frame loaded,
+  transitions finished). The two checks of the own Chrome start (stderr trail, process state) are gone: the kit tests them
+  itself (`tests/test_browser_harness.py`, `StartAndChoice`, in the repokit repo). `browser.pruefe_feste_pausen` runs in
+  `tests/test_repo.py`. The `dev` extra (only `websockets`) is removed; install with `pip install -e .`.
 - `UI_LANG` now defaults to `en` (English is the base language); the widget texts and the `/demo/hw` fragment no longer show
   German on an English page. Set `UI_LANG=de` for the German texts. (todo @d823ca)
 

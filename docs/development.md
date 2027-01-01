@@ -3,7 +3,7 @@
 *[Deutsche Fassung](../i18n/docs/development.de.md)*
 
 ```bash
-pip install -e ".[dev]"
+pip install -e "."
 git config core.hooksPath .githooks
 ./scripts/check.sh
 ```
@@ -16,7 +16,7 @@ git config core.hooksPath .githooks
 | `tests/test_cookies.py` | The flags of the CSRF cookie, under the name TinySesam reads (`__Host-tinysesam_csrf`). |
 | `tests/test_sitzung.py` | Session, CSRF and sign-out against the real TinySesam: a real session, no faked user. Writing needs role, token and own origin; signing out is a POST. |
 | `tests/test_widgets.py` | Widget contract (registry, config check, cache), markdown rendering and attribute lists, the hardware widget against a fake Prometheus, `/w/` visibility, and the `WIDGETS` switch (what is not switched on is not imported). No network. |
-| `tests/test_browser.py` | What the user actually sees: headless Chrome over the DevTools protocol. Starts its own server. Skipped (not failed) when Chrome or `websockets` is missing. |
+| `tests/test_browser.py` | What the user actually sees: headless Chrome over the DevTools protocol. Starts its own server. Skipped (not failed) when Chrome is missing. |
 | `tests/test_repo.py` | Hygiene: required files, version consistency, no artefacts, no secrets, **no personal names**. |
 
 `tests/run_all.py` finds every `test_*.py` automatically — a new suite needs no registration.

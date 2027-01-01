@@ -27,7 +27,7 @@ safety net. Open a pull request; CI runs on the PR and on `main`.
 
 ```bash
 git switch -c my-change
-pip install -e ".[dev]"
+pip install -e "."
 git config core.hooksPath .githooks    # once per clone
 # ... edit, then:
 ./scripts/check.sh

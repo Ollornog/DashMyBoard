@@ -89,7 +89,7 @@ jobs:
         env:
           CHROME: ${{ steps.chrome.outputs.chrome-path }}
         run: |
-          pip install -e ".[dev]"
+          pip install -e "."
           ./scripts/check.sh
 
   veroeffentlichen:

@@ -28,7 +28,7 @@ Gearbeitet wird auf einem Feature-Branch. Dort läuft keine CI — `ci-local` bz
 
 ```bash
 git switch -c meine-aenderung
-pip install -e ".[dev]"
+pip install -e "."
 git config core.hooksPath .githooks    # einmal pro Klon
 # ... bauen, dann:
 ./scripts/check.sh
