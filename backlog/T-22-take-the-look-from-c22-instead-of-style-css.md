@@ -1,7 +1,7 @@
 ---
 type: Task
 title: Take the look from C22 instead of style.css
-status: offen
+status: erledigt
 id: T-22
 milestone: M-4
 points: 8
