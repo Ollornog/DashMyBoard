@@ -45,7 +45,7 @@ if [[ -n "${PYTHON:-}" ]]; then
         # shellcheck disable=SC2064  # Pfad jetzt einsetzen, nicht erst beim EXIT
         trap "rm -rf '$MATRIX_VENV'" EXIT
         uv venv --python "$PYTHON" "$MATRIX_VENV" >/dev/null || fail "uv venv (--python $PYTHON)"
-        uv pip install -q --python "$MATRIX_VENV/bin/python" -e ".[dev]" \
+        uv pip install -q --python "$MATRIX_VENV/bin/python" -e "." \
             || fail "uv pip install für $PYTHON"
         PY="$MATRIX_VENV/bin/python"
         usable "$PY" || fail "Auch nach der Installation fehlt fastapi/tinysesam in $PYTHON"
@@ -56,12 +56,12 @@ else
     done
 
     if [[ -z "$PY" ]]; then
-        command -v uv >/dev/null || fail "Kein Python mit fastapi+tinysesam und kein uv. → pip install -e '.[dev]'"
+        command -v uv >/dev/null || fail "Kein Python mit fastapi+tinysesam und kein uv. → pip install -e ."
         step "Lege .venv an (einmalig)"
         uv venv .venv >/dev/null || fail "uv venv"
         # Interpreter explizit: `VIRTUAL_ENV=…` allein reicht uv nicht, wenn die Umgebung auf ein
         # systemweites Python zeigt.
-        uv pip install -q --python .venv/bin/python -e ".[dev]" || fail "uv pip install"
+        uv pip install -q --python .venv/bin/python -e "." || fail "uv pip install"
         PY=".venv/bin/python"
     fi
 fi

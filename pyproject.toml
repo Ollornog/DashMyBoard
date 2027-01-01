@@ -37,10 +37,6 @@ dependencies = [
     "mdit-py-plugins>=0.7.0",
 ]
 
-[project.optional-dependencies]
-# Nur für die Testsuite: der Browser-Test spricht das DevTools-Protokoll.
-dev = ["websockets>=12"]
-
 [project.urls]
 Homepage = "https://github.com/Ollornog/DashMyBoard"
 Issues = "https://github.com/Ollornog/DashMyBoard/issues"

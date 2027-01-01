@@ -126,7 +126,7 @@ versions. There is no `latest` tag on purpose: a moving tag turns every restart 
 ## Development
 
 ```bash
-pip install -e ".[dev]"
+pip install -e "."
 ./scripts/check.sh          # unit + browser + hygiene tests
 ./scripts/check.sh --fast   # skip the browser test
 git config core.hooksPath .githooks

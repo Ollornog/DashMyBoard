@@ -4,8 +4,8 @@
   python tests/run_all.py                # alles
   python tests/run_all.py --no-browser   # ohne Browser-Test (kurze Schleife)
 
-Exit 0 nur, wenn jede Suite grün ist. Übersprungene Suiten (fehlender Chrome,
-fehlendes websockets) sind kein Fehler.
+Exit 0 nur, wenn jede Suite grün ist. Übersprungene Suiten (fehlender Chrome)
+sind kein Fehler.
 """
 from __future__ import annotations
 
