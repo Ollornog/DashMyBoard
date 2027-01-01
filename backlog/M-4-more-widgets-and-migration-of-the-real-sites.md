@@ -1,7 +1,7 @@
 ---
 type: Milestone
 title: More widgets and migration of the real sites
-status: offen
+status: erledigt
 id: M-4
 created: '2026-11-22'
 ---
